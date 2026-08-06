@@ -40,3 +40,7 @@ Output in `dist/` — deploy to Vercel, Netlify, or any static host.
 ## License
 
 MIT
+
+## Aspen Grove
+Standalone product package (**MIT**). Meta mesh: [aspen-grove](https://github.com/AbsolutionAI/aspen-grove).  
+Third-party: `THIRD_PARTY.md`. Run `make smoke`.
