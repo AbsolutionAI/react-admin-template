@@ -1,22 +1,44 @@
 import { useState, type FormEvent } from "react";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "../hooks/useTheme";
+import { useAuth, DEMO_CREDENTIALS } from "../hooks/useAuth";
 import { Moon, Sun } from "lucide-react";
 
+const INVALID_CREDENTIALS =
+  "Invalid email or password. Use the demo credentials shown below.";
+
 export function Login() {
-  const [email, setEmail] = useState("admin@demo.com");
-  const [password, setPassword] = useState("password");
+  const [email, setEmail] = useState<string>(DEMO_CREDENTIALS.email);
+  const [password, setPassword] = useState<string>(DEMO_CREDENTIALS.password);
+  const [error, setError] = useState<string | null>(null);
   const { theme, toggle } = useTheme();
+  const { isAuthenticated, login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const from =
+    (location.state as { from?: { pathname?: string } } | null)?.from?.pathname ?? "/";
+
+  // Already signed in: don't show the login form again.
+  if (isAuthenticated) {
+    return <Navigate to={from === "/login" ? "/" : from} replace />;
+  }
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    localStorage.setItem("auth", "true");
-    window.location.reload();
+    if (!login(email, password)) {
+      setError(INVALID_CREDENTIALS);
+      return;
+    }
+    setError(null);
+    navigate(from === "/login" ? "/" : from, { replace: true });
   }
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-4">
       <button
         onClick={toggle}
+        aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
         className="absolute top-4 right-4 p-2 rounded-lg text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700"
       >
         {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
@@ -32,27 +54,57 @@ export function Login() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          {error && (
+            <div
+              id="login-error"
+              role="alert"
+              className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300"
+            >
+              {error}
+            </div>
+          )}
+
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label
+              htmlFor="login-email"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+            >
               Email
             </label>
             <input
+              id="login-email"
               type="email"
+              autoComplete="username"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? "login-error" : undefined}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setError(null);
+              }}
               className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label
+              htmlFor="login-password"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+            >
               Password
             </label>
             <input
+              id="login-password"
               type="password"
+              autoComplete="current-password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? "login-error" : undefined}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setError(null);
+              }}
               className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none"
             />
           </div>
@@ -66,7 +118,7 @@ export function Login() {
         </form>
 
         <p className="text-center text-xs text-gray-400 mt-6">
-          Demo: admin@demo.com / password
+          Demo: {DEMO_CREDENTIALS.email} / {DEMO_CREDENTIALS.password}
         </p>
       </div>
     </div>

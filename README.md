@@ -13,6 +13,8 @@ npm run dev
 
 Open http://localhost:3000 — login with `admin@demo.com` / `password`.
 
+Only those demo credentials are accepted; any other email or password shows an inline "Invalid email or password" error. The demo check runs in the browser and stores a flag in `localStorage` — it is for demonstration only. Replace `src/hooks/useAuth.tsx` with a real backend session/token check before production use.
+
 ## Features
 
 - **Authentication** — login page with demo credentials, protected routes
@@ -37,10 +39,17 @@ npm run build
 
 Output in `dist/` — deploy to Vercel, Netlify, or any static host.
 
+## Test
+
+```bash
+npm test        # Vitest + Testing Library: demo auth (valid/invalid login, logout, protected routes) and mobile sidebar toggle
+npm run typecheck
+```
+
 ## License
 
 MIT
 
 ## Aspen Grove
-Standalone product package (**MIT**). Meta mesh: [aspen-grove](https://github.com/AbsolutionAI/aspen-grove).  
+Standalone product package (**MIT**).  
 Third-party: `THIRD_PARTY.md`. Run `make smoke`.
